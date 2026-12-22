@@ -71,6 +71,8 @@ class StudentUpdate(BaseModel): #Pydantic Model
         @field_validator("name")
         @classmethod
         def check_name(cls, value):
+            if value is None:
+                return value
             if not value.replace(" ", "").isalpha():
                 raise ValueError("Name Must Contain Only Letters and Spaces")
 
@@ -114,18 +116,22 @@ def get_db():
 
 # Part 8: Create the FastAPI app
 from fastapi import FastAPI, Path, Depends
-from fastapi.middleware.cors import CORSMiddleware 
 from sqlalchemy.orm import Session
-
 app = FastAPI()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins = ["*"],
-    allow_methods = ["*"],
-    allow_headers = ["*"],
 
+# Let the UI call the API when it runs on another address (development only)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-)
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/ui/")
+
+# Serve the UI at http://127.0.0.1:8000/ui/ (same origin, so no CORS needed)
+from fastapi.staticfiles import StaticFiles
+app.mount("/ui", StaticFiles(directory=os.path.join(os.path.dirname(os.path.abspath(__file__)), "static"), html=True), name="ui")
+
 
 # Part 9: Get one student
 # Depends(get_db) means: "Before running this endpoint, run the get_db() function and give me what it returns. "
@@ -187,7 +193,7 @@ def update_student(
         db.commit()
     except IntegrityError:
         db.rollback() # Cancels everything the session did since the last commit
-        raise HTTPException(status_code = 400, detail = f"Email {student.email} is already used by another student")
+        raise HTTPException(status_code = 400, detail = f"Email {student_update.email} is already used by another student")
     
     db.refresh(student)
     return student

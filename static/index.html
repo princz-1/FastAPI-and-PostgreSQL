@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div><h1>Student Records</h1><p>Every enrolment, mark and grade in one register.</p></div>
+  <button class="btn primary" id="addBtn">Add student</button>
+</header>
+<main>
+  <dl class="stats">
+    <div><dt>Students</dt><dd id="sTotal">–</dd></div>
+    <div><dt>Average marks</dt><dd id="sAvg">–</dd></div>
+    <div><dt>Top scorer</dt><dd id="sTop">–</dd></div>
+    <div><dt>Courses</dt><dd id="sCourses">–</dd></div>
+  </dl>
+  <section class="panel">
+    <div class="tools">
+      <form id="findForm"><input id="findId" placeholder="Find by ID, e.g. S001" aria-label="Student ID" required><button class="btn">Find</button></form>
+      <input id="course" list="courses" placeholder="Filter by course" aria-label="Filter by course">
+      <datalist id="courses"></datalist>
+      <select id="sort" aria-label="Sort by"><option value="">Sort by ID</option><option value="name">Name</option><option value="marks">Marks</option><option value="age">Age</option></select>
+      <select id="order" aria-label="Order"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+      <select id="limit" aria-label="Rows per page"><option value="5">5 per page</option><option value="10">10 per page</option><option value="25">25 per page</option></select>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <table>
+      <thead><tr><th>Student</th><th>Course</th><th>Age</th><th>Marks</th><th>Grade</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="state" id="state" role="status"></div>
+    <nav class="pager"><button class="btn" id="prev">Previous</button><span id="pageInfo"></span><button class="btn" id="next">Next</button></nav>
+  </section>
+</main>
+
+<dialog id="formDlg">
+  <form id="studentForm" novalidate>
+    <h2 id="formTitle"></h2>
+    <label>Student ID<input name="id" required pattern="[^/?#]+" title="No / ? or #"></label>
+    <label>Full name<input name="name" required minlength="2" maxlength="50"></label>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Course<input name="course" required maxlength="50" list="courses"></label>
+    <div class="two">
+      <label>Age<input name="age" type="number" required min="1" max="99" step="1"></label>
+      <label>Marks<input name="marks" type="number" required min="0" max="100" step="1"></label>
+    </div>
+    <p class="error" id="formError" role="alert"></p>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" id="saveBtn">Save student</button></div>
+  </form>
+</dialog>
+
+<dialog id="viewDlg">
+  <div id="viewBody"></div>
+  <div class="actions"><button class="btn" data-close>Close</button><button class="btn primary" id="viewEdit">Edit student</button></div>
+</dialog>
+
+<dialog id="delDlg">
+  <h2>Delete student?</h2>
+  <p id="delText"></p>
+  <p class="error" id="delError" role="alert"></p>
+  <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn danger" id="delBtn">Delete student</button></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
