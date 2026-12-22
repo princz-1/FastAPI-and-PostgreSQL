@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const form = $("studentForm");
 // Opened as a file or from Live Server? Then call FastAPI on port 8000.
-const API = location.protocol === "file:" || ["5500", "5501"].includes(location.port) ? "http://127.0.0.1:8000" : "";
+const API = location.protocol === "file:" || ["5500", "5501"].includes(location.port) ? " https://fastapi-and-postgresql-l4k6.onrender.com" : "";
 const state = { page: 1, total: 0, editing: null, deleting: null, viewing: null, request: 0 };
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
